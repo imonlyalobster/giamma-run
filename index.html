@@ -133,6 +133,7 @@ section{padding:28px 0 56px}
 .wk{border-top:1px solid var(--ln);padding:16px 0}
 .wk header{background:none;color:inherit;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .wk h3{margin:0}
+.ty{color:#fff!important;box-shadow:none!important}.ty.ro{background:#2f6fdb!important}.ty.ca{background:#2e9e5b!important}.ty.sc{background:#139a9a!important}.ty.te{background:#e8772e!important}.ty.pi{background:#d64545!important}
 .tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sf);color:var(--mu)}
 .tag.sc{background:var(--sky);color:var(--ink)}.tag.ts{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.tag.now{border:2px solid var(--or);color:var(--ink)}
 .ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
@@ -163,7 +164,7 @@ section{padding:28px 0 56px}
 .dc.out{background:transparent}
 .dc.td{box-shadow:inset 0 0 0 2px var(--or)}
 .dc>span{color:var(--mu);font-variant-numeric:tabular-nums}
-.dc em{font-style:normal;float:right;font-size:10px;color:var(--mu)}
+.dc em{font-style:normal;float:right;font-size:10px;color:var(--mu)}.dc em.wn{color:#fff;border-radius:4px;padding:0 4px;font-weight:600}.wn.ro{background:#2f6fdb}.wn.ca{background:#2e9e5b}.wn.sc{background:#139a9a}.wn.pi{background:#d64545}
 .pl2{display:block;width:100%;margin-top:3px;border:0;border-radius:4px;padding:4px 5px;font:600 11px/1.2 Inter,sans-serif;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--sky);color:var(--ink)}
 .pl2.q{background:var(--q);color:var(--bg)}.pl2.t{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.pl2.ok{opacity:.5;text-decoration:line-through}
 .pl2:focus-visible{outline:3px solid var(--or);outline-offset:1px}
@@ -174,6 +175,7 @@ section{padding:28px 0 56px}
 <div class="lg" style="margin-top:10px"><span><i style="background:var(--sky)"></i>Facile e lungo</span><span><i style="background:var(--q)"></i>Qualità: ripetute, fartlek, soglia, ritmo gara</span><span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>Test</span><span><i style="background:var(--sky);opacity:.5"></i><s>Barrata</s>: già fatta</span></div>
 <p class="note">Giorni consigliati: A il martedì, B il giovedì, C la domenica. Puoi spostarli, mantenendo l'ordine. Tocca un'uscita per i dettagli. L'elenco sotto mostra solo le uscite del mese selezionato, dalla settimana in corso in avanti: le settimane passate spariscono, i loro rendiconti restano nei Dati.</p>
 <div class="nx" id="cd" hidden></div>
+<div class="lg" style="margin:4px 0 0"><span><i style="background:#2f6fdb"></i>Rodaggio</span><span><i style="background:#2e9e5b"></i>Carico</span><span><i style="background:#139a9a"></i>Scarico</span><span><i style="background:#d64545"></i>Picco</span><span><i style="background:#e8772e"></i>Test</span><span>Etichette delle settimane; il numero S sul lunedì del calendario ha lo stesso colore.</span></div>
 <div class="filt" id="filt"><button data-f="all" aria-pressed="true">Tutto il mese</button><button data-f="now" aria-pressed="false">Settimana corrente</button><button data-f="todo" aria-pressed="false">Da fare nel mese</button></div>
 <div id="weeks"></div>
 </section>
@@ -288,6 +290,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let filt="all";
 
+const WT=w=>w.sc?["sc","Scarico"]:w.t=="Rodaggio"?["ro","Rodaggio"]:w.t=="Picco"?["pi","Picco"]:["ca","Carico"];
+const tags=w=>{const a=WT(w);return `<span class="tag ty ${a[0]}">${a[1]}</span>`+(w.t&&w.t.startsWith("Test")?`<span class="tag ty te">${w.t}</span>`:"")};
 function renderDati(){
  const E=Object.values(LOG).filter(r=>r&&r.date).sort((a,b)=>b.date<a.date?-1:1);
  const km=E.reduce((a,r)=>a+(+r.km||0),0),tk=E.filter(r=>r.t>0),pt=tk.reduce((a,r)=>a+r.t,0),pk=tk.reduce((a,r)=>a+(+r.km||0),0);
@@ -327,7 +331,7 @@ function draw(){
   const ss=w.s.map((s,j)=>({s,j})).filter(o=>(filt!="todo"||!done(i,o.j))&&(filt=="now"||day(i,[1,3,6][o.j]).getMonth()==MS[mi][1]));
   if(!ss.length)return"";
   const t=w.s.reduce((b,s)=>b+s[2],0);
-  return `<div class="wk" id="wk-${i}"><header><h3>Settimana ${i+1} · ${dfmt(day(i,0))}-${dfmt(day(i,6))}</h3><span class="tag">${t} km</span>${w.sc?'<span class="tag sc">scarico</span>':""}${w.t?`<span class="tag ts">${w.t}</span>`:""}${i==cw?'<span class="tag now">in corso</span>':""}</header><div class="ss">${ss.map(({s,j})=>`<div class="s${done(i,j)?" d":""}"><b>${DN[j]} · ${s[0]}</b><button class="rb${done(i,j)?" ok":""}" data-w="${i}" data-j="${j}">${done(i,j)?"✓ Rendicontata":"Rendiconta"}</button><p>${fill(s[1])}</p><small>${s[2]} km totali${s[3]?" · "+s[3]+" di qualità":""}</small></div>`).join("")}</div></div>`}).join("");
+  return `<div class="wk" id="wk-${i}"><header><h3>Settimana ${i+1} · ${dfmt(day(i,0))}-${dfmt(day(i,6))}</h3><span class="tag">${t} km</span>${tags(w)}${i==cw?'<span class="tag now">in corso</span>':""}</header><div class="ss">${ss.map(({s,j})=>`<div class="s${done(i,j)?" d":""}"><b>${DN[j]} · ${s[0]}</b><button class="rb${done(i,j)?" ok":""}" data-w="${i}" data-j="${j}">${done(i,j)?"✓ Rendicontata":"Rendiconta"}</button><p>${fill(s[1])}</p><small>${s[2]} km totali${s[3]?" · "+s[3]+" di qualità":""}</small></div>`).join("")}</div></div>`}).join("");
  cal&&typeof cal=="function"&&$("cg")&&calSafe();
  renderDati();
  // zones
@@ -357,7 +361,7 @@ function cal(){
  for(let i=0;i<off;i++)h+='<div class="dc out"></div>';
  for(let d=1;d<=n;d++){const x=new Date(y,m,d),dw=(x.getDay()+6)%7,w=Math.floor(Math.round((x-START)/864e5)/7),j=SD[dw];let p="";
   if(w>=0&&w<W.length&&j!==undefined){const s=W[w].s[j];p=`<button class="pl2${s[0]=="Test"?" t":s[3]?" q":""}${done(w,j)?" ok":""}" data-w="${w}" data-j="${j}" title="${DN[j]} · ${s[0]}">${DN[j]}<span> · ${s[0]}</span></button>`}
-  h+=`<div class="dc${+x==+today?" td":""}"><span>${d}</span>${dw==0&&w>=0&&w<W.length?`<em>S${w+1}</em>`:""}${p}</div>`}
+  h+=`<div class="dc${+x==+today?" td":""}"><span>${d}</span>${dw==0&&w>=0&&w<W.length?`<em class="wn ${WT(W[w])[0]}">S${w+1}</em>`:""}${p}</div>`}
  $("cg").innerHTML=h}
 $("m_p").addEventListener("click",()=>{if(mi>0){mi--;draw()}});
 $("m_n").addEventListener("click",()=>{if(mi<MS.length-1){mi++;draw()}});
