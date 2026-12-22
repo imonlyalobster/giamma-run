@@ -105,6 +105,23 @@ section{padding:28px 0 56px}
 <section id="dashboard">
 <h2 id="d_title">Il passo c'è già: va tenuto 2 km in più</h2>
 <p class="note">Oggi Gianmarco corre 10 km a 4:15/km. Il piano non cerca velocità nuova: allunga il tratto che riesce a tenere a 4:15, da blocchi di 2 km fino ai 12 km del test finale.</p>
+<style>
+.cru{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center;background:var(--sf);border-radius:14px;padding:18px;margin:18px 0}
+.ring{position:relative;width:150px;height:150px;margin:auto}.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font:700 30px/1 Outfit,sans-serif}.ring span{font-size:13px;color:var(--mu)}
+.cb{display:grid;gap:14px}.cl{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}.cl b{font-family:Outfit,Inter,sans-serif;font-size:15px}.cl span{color:var(--mu);text-align:right}
+.pb{display:flex;gap:3px;height:14px}.pb i{flex:1;border-radius:3px;background:var(--ln)}.pb i.cw{box-shadow:0 0 0 2px var(--ink)}
+.st{margin:8px 0 4px;padding-left:20px;font-size:14px}.st li{margin:2px 0}.hint{font-size:13px;color:var(--mu);margin:6px 0 0}
+@media(max-width:600px){.cru{grid-template-columns:1fr}}html.ios .cru{grid-template-columns:1fr}
+</style>
+<div class="cru" aria-label="Cruscotto">
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="r_c" cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div><b id="r_v">0</b><span id="r_s">uscite fatte</span></div></div>
+<div class="cb">
+<div><div class="cl"><b>Avanzamento del piano</b><span id="p_t"></span></div><div class="pb" id="p_b"></div></div>
+<div><div class="cl"><b>Questa settimana</b><span id="w_t"></span></div><div class="pb" id="w_b"></div></div>
+<div><div class="cl"><b>Km fatti su quelli previsti finora</b><span id="k_t"></span></div><div class="pb"><i id="k_b"></i></div></div>
+<div class="cl"><b>Al test finale dei 12 km</b><span id="d_t"></span></div>
+</div></div>
 <div class="kpi">
 <div><b id="k1">42:30</b><span>10 km oggi (4:15/km)</span></div>
 <div><b class="o">51:00</b><span>obiettivo 12 km a 4:15/km</span></div>
@@ -143,7 +160,7 @@ section{padding:28px 0 56px}
 .s small{color:var(--mu);font-size:13px}
 .s.d{opacity:.6}
 .s label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu);cursor:pointer}
-.rb{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--or);background:var(--bg);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.rb.ok{background:var(--or);color:var(--bg)}.rb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.rb{align-self:start;justify-self:end;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--or);background:var(--bg);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.rb.ok{background:var(--or);color:var(--bg)}.rb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.fm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}.fm input,.fm select{font-size:16px;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}.fm .wd{grid-column:1/-1}.lk{display:flex;gap:10px;flex-wrap:wrap}.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}
 .k{font-weight:600;white-space:nowrap}.k.g{color:var(--or)}
 .filt{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
@@ -152,6 +169,11 @@ section{padding:28px 0 56px}
 </style>
 <section id="allenamenti" hidden>
 <h2>Allenamenti, settimana per settimana</h2>
+<div class="nx" style="border-width:1px"><h3 style="margin-top:0">Come leggere una seduta</h3><ul style="margin:6px 0 0;padding-left:20px">
+<li><b>Facile e lungo:</b> niente riscaldamento a parte. Tutti i km all'andatura indicata: è il ritmo di ogni km, non una media da compensare con tratti più veloci.</li>
+<li><b>Ripetute, soglia, ritmo gara, fartlek e test:</b> 2 km di riscaldamento facile, la parte centrale con il suo ritmo, 1,5 km di defaticamento facile. I km della seduta comprendono tutto.</li>
+<li><b>Allunghi:</b> a fine corsa, nella stessa attività: 20″ (circa 100 m) in accelerazione fino a un ritmo veloce ma sciolto, poi circa 1′ di recupero. Non si cronometrano.</li>
+<li><b>Frequenza cardiaca:</b> nelle uscite facili deve restare comoda. Se resta alta, rallenta anche sotto il ritmo indicato.</li></ul></div>
 <p class="note">Da gennaio ogni settimana ha tre uscite, <b>A</b>, <b>B</b> e <b>C</b>; le due settimane di dicembre ne hanno due, <b>A</b> e <b>B</b>, con il lungo come B. Le fai nei giorni che vuoi, con tre regole. Prima A, poi B, poi C. Almeno un giorno libero tra A e B. C, il lungo o il test, per ultima. Se salti un'uscita la recuperi nella stessa settimana; se passa una settimana intera senza correre, la dashboard ti propone di ripeterla invece di andare avanti. Ogni seduta comprende 2 km di riscaldamento e 1,5 km di defaticamento, già contati nei km.</p>
 <style>
 .ch{display:flex;gap:8px;align-items:center;margin:18px 0 8px}
@@ -293,25 +315,46 @@ const dfmt=x=>x.getDate()+"/"+(x.getMonth()+1);
 const today=new Date();today.setHours(0,0,0,0);
 const cw=Math.floor((today-START)/864e5/7);
 let LOG={};try{LOG=JSON.parse(ls.g("gm-log")||"{}")||{}}catch(e){LOG={}}
+const PRE={"w0-0":{w:0,j:0,date:"2026-12-22",km:7.02,t:2157,al:"6 × 100 m",note:"Caricata dal coach. 7,02 km a Longiano, 5:07/km di media, +29 m, FC media 171, cadenza 162. Più 6 allunghi da 100 m.",ts:1797948000000,src:"coach"}};
+let DEL={};try{DEL=JSON.parse(ls.g("gm-del")||"{}")||{}}catch(e){}
+for(const k in PRE)if(!LOG[k]&&!DEL[k])LOG[k]=PRE[k];
 const done=(w,i)=>!!LOG["w"+w+"-"+i]||ls.g("gm-"+w+"-"+i)=="1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let filt="all";
 
+const stc=s=>{const q=s[3]>0||s[0]=="Test",al=/allung/i.test(s[1]);let h="";
+ if(q)h=`<ol class="st"><li><b>Riscaldamento</b> 2 km a ${zr("F")}/km</li><li><b>Parte centrale</b> quella scritta sopra, circa ${String((s[2]-3.5).toFixed(1)).replace(".",",")} km con i recuperi</li><li><b>Defaticamento</b> 1,5 km a ${zr("F")}/km</li></ol><p class="hint">I ${String(s[2]).replace(".",",")} km totali comprendono riscaldamento e defaticamento. Ogni tratto ha il suo ritmo: la media della seduta non conta.</p>`;
+ else h=`<p class="hint">Nessun riscaldamento a parte: tutti i ${String(s[2]).replace(".",",")} km all'andatura indicata. Il ritmo vale per ogni km, non come media: più piano va bene, più veloce no.</p>`;
+ if(al)h+=`<p class="hint"><b>Allunghi:</b> subito dopo la corsa, nella stessa attività. 20″ (circa 100 m) accelerando fino a un ritmo veloce ma sciolto, poi circa 1′ di recupero camminando o trottando. Non sono sprint e non vanno cronometrati.</p>`;
+ return h};
 const IN=s=>/Facile|Lungo/.test(s[0])?"lo":/Ripetute|Test/.test(s[0])?"hi":"me";
 const WT=w=>w.sc?["sc","Scarico"]:w.t=="Rodaggio"?["ro","Rodaggio"]:w.t=="Picco"?["pi","Picco"]:["ca","Carico"];
 const tags=w=>{const a=WT(w);return `<span class="tag ty ${a[0]}">${a[1]}</span>`+(w.t&&w.t.startsWith("Test")?`<span class="tag ty te">${w.t}</span>`:"")};
+function renderCru(){
+ const nd=w=>W[w].s.filter((_,i)=>done(w,i)).length,fl=(p)=>`linear-gradient(to right,var(--ink) ${p}%,var(--ln) ${p}%)`;
+ const dn=Object.values(LOG).filter(r=>r&&r.date).length,c=2*Math.PI*52;
+ $("r_v").textContent=dn+"/"+TOT;$("r_c").setAttribute("stroke-dasharray",(c*Math.min(1,dn/TOT)).toFixed(1)+" 400");
+ const cwk=Math.min(Math.max(cw,0),W.length-1);
+ $("p_t").textContent="settimana "+(cwk+1)+" di "+W.length;
+ $("p_b").innerHTML=W.map((w,i)=>`<i class="${i==cwk?"cw":""}" title="Settimana ${i+1}: ${nd(i)}/${NS(i)}" style="background:${fl(nd(i)/NS(i)*100)}"></i>`).join("");
+ $("w_t").textContent=nd(cwk)+" di "+NS(cwk)+" uscite";
+ $("w_b").innerHTML=W[cwk].s.map((s,j)=>`<i title="${DN[j]} · ${s[0]}" style="background:${done(cwk,j)?"var(--ink)":"var(--ln)"}"></i>`).join("");
+ let pk=0,dk=0;W.forEach((w,i)=>w.s.forEach((s,j)=>{if(day(i,DD(i)[j])<=today||done(i,j))pk+=s[2]}));Object.values(LOG).forEach(r=>dk+=(+r.km||0));
+ $("k_t").textContent=dk.toFixed(1).replace(".",",")+" su "+pk.toFixed(1).replace(".",",")+" km";$("k_b").style.background=fl(pk?Math.min(100,dk/pk*100):0);
+ const fin=day(W.length-1,6),g=Math.round((fin-today)/864e5);$("d_t").textContent=g>0?g+" giorni · domenica "+dfmt(fin):"è oggi o già fatto";
+}
 function renderDati(){
  const E=Object.values(LOG).filter(r=>r&&r.date).sort((a,b)=>b.date<a.date?-1:1);
  const km=E.reduce((a,r)=>a+(+r.km||0),0),tk=E.filter(r=>r.t>0),pt=tk.reduce((a,r)=>a+r.t,0),pk=tk.reduce((a,r)=>a+(+r.km||0),0);
  const due=W.reduce((a,w,i)=>a+(i<Math.max(0,cw)?NS(i):i==cw?w.s.filter((_,j)=>day(i,DD(i)[j])<=today).length:0),0);
  const l28=E.filter(r=>(today-new Date(r.date+"T00:00"))/864e5<28).reduce((a,r)=>a+(+r.km||0),0);
  const tst=E.filter(r=>r.tt).map(r=>`${TD[r.w]} km in ${hms(r.tt)}`)[0];
- const rp=E.length?(E.reduce((a,r)=>a+(+r.rpe||0),0)/E.length).toFixed(1).replace(".",","):"—";
- $("lk").innerHTML=[[E.length+"/"+TOT,"uscite rendicontate"],[due?Math.min(100,Math.round(E.length/due*100))+"%":"—","uscite fatte su quelle previste finora"],[km.toFixed(1).replace(".",","),"km totali dal 21/12"],[(l28/4).toFixed(1).replace(".",","),"km a settimana, ultime 4 settimane"],[pk?mmss(pt/pk)+"/km":"—","passo medio (uscite con tempo)"],[rp,"fatica media (1-10)"],[tst||"—","ultimo test"]].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join("");
+ const ER=E.filter(r=>+r.rpe>0),rp=ER.length?(ER.reduce((a,r)=>a+(+r.rpe),0)/ER.length).toFixed(1).replace(".",","):"—";
+ $("lk").innerHTML=[[E.length+"/"+TOT,"uscite rendicontate"],[due?Math.min(100,Math.round(E.length/due*100))+"%":"—","uscite fatte su quelle previste finora"],[km.toFixed(1).replace(".",","),"km totali dal 21/12"],[(l28/Math.min(4,Math.max(1,cw+1))).toFixed(1).replace(".",","),"km a settimana, ultime 4 settimane"],[pk?mmss(pt/pk)+"/km":"—","passo medio (uscite con tempo)"],[rp,"fatica media (1-10)"],[tst||"—","ultimo test"]].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join("");
  const pl=W.map(w=>w.s.reduce((b,s)=>b+s[2],0)),dn=W.map((w,i)=>E.filter(r=>r.w==i).reduce((a,r)=>a+(+r.km||0),0)),mx=Math.max(...pl,...dn,1);
  $("lbars").innerHTML=W.map((w,i)=>`<div class="bar${i==cw?" now":""}" title="Settimana ${i+1}: piano ${pl[i]} km, fatti ${dn[i].toFixed(1)} km"><em>${dn[i]?Math.round(dn[i]):""}</em><div class="bw2"><i style="height:${pl[i]/mx*85}%;background:var(--ln)"></i><i style="height:${dn[i]/mx*85}%;background:var(--or)"></i></div><span>S${i+1}</span></div>`).join("");
- $("ltab").innerHTML=E.length?E.map(r=>{const s=W[r.w]&&W[r.w].s[r.j];const[y,m,d]=r.date.split("-");return `<tr><td>${+d}/${+m}</td><td>S${r.w+1} ${DN[r.j]} · ${s?s[0]:""}</td><td>${String(r.km).replace(".",",")}</td><td>${r.t?hms(r.t):"—"}${r.tt?"<br><small class='note'>prova "+hms(r.tt)+"</small>":""}</td><td>${r.t&&r.km?mmss(r.t/r.km):"—"}</td><td>${esc(r.rpe)}</td><td style="white-space:normal">${esc(r.note)}</td></tr>`}).join(""):'<tr><td colspan="7" class="note">Ancora nessuna uscita rendicontata: si parte il 21/12.</td></tr>'}
+ $("ltab").innerHTML=E.length?E.map(r=>{const s=W[r.w]&&W[r.w].s[r.j];const[y,m,d]=r.date.split("-");return `<tr><td>${+d}/${+m}</td><td>S${r.w+1} ${DN[r.j]} · ${s?s[0]:""}</td><td>${String(r.km).replace(".",",")}</td><td>${r.t?hms(r.t):"—"}${r.tt?"<br><small class='note'>prova "+hms(r.tt)+"</small>":""}</td><td>${r.t&&r.km?mmss(r.t/r.km):"—"}</td><td>${+r.rpe>0?esc(r.rpe):"—"}</td><td style="white-space:normal">${esc(r.note)}</td></tr>`}).join(""):'<tr><td colspan="7" class="note">Ancora nessuna uscita rendicontata: si parte il 21/12.</td></tr>'}
 function draw(){
  const pred=P*10*Math.pow(1.2,1.06);
  $("k1").textContent=hms(P*10);$("k1").nextElementSibling.textContent="10 km oggi ("+mmss(P)+"/km)";
@@ -332,7 +375,7 @@ function draw(){
  while(cur<W.length-1&&nd(cur)==NS(cur))cur++;
  const ni=W[cur].s.map((_,i)=>i).find(i=>!done(cur,i));
  if(ni!==undefined)nx=[cur,ni];
- $("nx").innerHTML=nx?`<small>${cw<0?"Si parte lunedì 21/12 · ":""}Prossima uscita · settimana ${nx[0]+1} · uscita ${DN[nx[1]]} di ${NS(nx[0])}</small><h3>${W[nx[0]].s[nx[1]][0]} · ${W[nx[0]].s[nx[1]][2]} km</h3><div>${fill(W[nx[0]].s[nx[1]][1])}</div>${rep?`<p class="note">${rep}</p>`:""}${nx[1]==1&&done(nx[0],0)?'<p class="note">Lascia almeno un giorno libero dopo l\'uscita A.</p>':""}`:"<h3>Piano completato</h3>";
+ $("nx").innerHTML=nx?`<small>${cw<0?"Si parte lunedì 21/12 · ":""}Prossima uscita · settimana ${nx[0]+1} · uscita ${DN[nx[1]]} di ${NS(nx[0])}</small><h3>${W[nx[0]].s[nx[1]][0]} · ${W[nx[0]].s[nx[1]][2]} km</h3><div>${fill(W[nx[0]].s[nx[1]][1])}</div>${stc(W[nx[0]].s[nx[1]])}${rep?`<p class="note">${rep}</p>`:""}${nx[1]==1&&done(nx[0],0)?'<p class="note">Lascia almeno un giorno libero dopo l\'uscita A.</p>':""}`:"<h3>Piano completato</h3>";
  // weeks
  $("weeks").innerHTML=W.map((w,i)=>{
   if(filt=="now"&&i!=cur)return"";
@@ -340,9 +383,9 @@ function draw(){
   const ss=w.s.map((s,j)=>({s,j})).filter(o=>(filt!="todo"||!done(i,o.j))&&(filt=="now"||day(i,DD(i)[o.j]).getMonth()==MS[mi][1]));
   if(!ss.length)return"";
   const t=w.s.reduce((b,s)=>b+s[2],0);
-  return `<div class="wk" id="wk-${i}"><header><h3>Settimana ${i+1} · ${dfmt(day(i,0))}-${dfmt(day(i,6))}</h3><span class="tag">${t} km</span>${tags(w)}${i==cw?'<span class="tag now">in corso</span>':""}</header><div class="ss">${ss.map(({s,j})=>`<div class="s ${IN(s)}${done(i,j)?" d":""}"><b>${DN[j]} · ${s[0]}</b><button class="rb${done(i,j)?" ok":""}" data-w="${i}" data-j="${j}">${done(i,j)?"✓ Rendicontata":"Rendiconta"}</button><p>${fill(s[1])}</p><small>${s[2]} km totali${s[3]?" · "+s[3]+" di qualità":""}</small></div>`).join("")}</div></div>`}).join("");
+  return `<div class="wk" id="wk-${i}"><header><h3>Settimana ${i+1} · ${dfmt(day(i,0))}-${dfmt(day(i,6))}</h3><span class="tag">${t} km</span>${tags(w)}${i==cw?'<span class="tag now">in corso</span>':""}</header><div class="ss">${ss.map(({s,j})=>`<div class="s ${IN(s)}${done(i,j)?" d":""}"><b>${DN[j]} · ${s[0]}</b><button class="rb${done(i,j)?" ok":""}" data-w="${i}" data-j="${j}">${done(i,j)?"✓ Rendicontata":"Rendiconta"}</button><p>${fill(s[1])}</p>${stc(s)}<small>${s[2]} km totali${s[3]?" · "+s[3]+" di qualità":""}</small></div>`).join("")}</div></div>`}).join("");
  cal&&typeof cal=="function"&&$("cg")&&calSafe();
- renderDati();
+ renderDati();renderCru();
  // zones
  $("z_ref").textContent=hms(P*10)+", "+mmss(P)+"/km";
  const lo=P-30,hi=P+95,pc=v=>(v-lo)/(hi-lo)*100;
@@ -377,7 +420,7 @@ $("m_n").addEventListener("click",()=>{if(mi<MS.length-1){mi++;draw()}});
 $("cg").addEventListener("click",e=>{const b=e.target.closest(".pl2");if(b)openD(+b.dataset.w,+b.dataset.j)});
 const TD={2:5,8:8,13:12};
 function openD(w,j){const s=W[w].s[j],k="w"+w+"-"+j,r=LOG[k]||{},c=$("cd"),isT=s[0]=="Test"&&TD[w];c.hidden=false;
- c.innerHTML=`<small>Settimana ${w+1} · uscita ${DN[j]}${W[w].sc?" · scarico":""}${r.date?" · rendicontata":""}</small><h3>${s[0]} · ${s[2]} km</h3><div>${fill(s[1])}</div>
+ c.innerHTML=`<small>Settimana ${w+1} · uscita ${DN[j]}${W[w].sc?" · scarico":""}${r.date?" · rendicontata":""}</small><h3>${s[0]} · ${s[2]} km</h3><div>${fill(s[1])}</div>${stc(s)}
  <form class="fm" id="ff"><label>Data<input type="date" id="f_d" value="${esc(r.date||iso(today))}"></label><label>Km fatti<input type="number" step="0.01" min="0" inputmode="decimal" id="f_k" value="${esc(r.km??s[2])}"></label><label>Tempo totale (h:mm:ss o mm:ss)<input id="f_t" inputmode="numeric" placeholder="45:30" value="${r.t?hms(r.t):""}"></label>${isT?`<label>Tempo della prova sui ${TD[w]} km<input id="f_x" inputmode="numeric" placeholder="mm:ss" value="${r.tt?hms(r.tt):""}"></label>`:""}<label>Fatica 1-10<select id="f_r">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${(r.rpe||(s[3]?7:4))==n?" selected":""}>${n}</option>`).join("")}</select></label><label class="wd">Note (sensazioni, dolori, meteo)<input id="f_n" maxlength="300" value="${esc(r.note)}"></label>
  <div class="lk wd"><button class="btn" type="submit">${r.date?"Aggiorna":"Salva rendiconto"}</button>${r.date?'<button class="btn sec" type="button" id="f_del">Elimina rendiconto</button>':""}</div><p class="note wd" id="f_m"></p></form>`;
  $("ff").onsubmit=ev=>{ev.preventDefault();const t=parse($("f_t").value||""),km=parseFloat(String($("f_k").value).replace(",","."));if(!(km>0)){$("f_m").textContent="Inserisci i km fatti.";return}
@@ -385,7 +428,7 @@ function openD(w,j){const s=W[w].s[j],k="w"+w+"-"+j,r=LOG[k]||{},c=$("cd"),isT=s
   let msg="Salvato.";
   if(isT){const x=parse($("f_x").value||"");if(x){rec.tt=x;if(w==2){const t10=x*Math.pow(10/TD[w],1.06);P=t10/10;ls.s("gm-p",P);msg="Salvato. Ritmi ricalcolati: equivale a "+hms(t10)+" sui 10 km."}}}
   LOG[k]=rec;saveL(k,rec);draw();openD(w,j);$("f_m").textContent=msg+" I dati sono aggiornati nella sezione Dati."};
- if($("f_del"))$("f_del").onclick=()=>{delete LOG[k];ls.s("gm-"+k.slice(1),"0");saveL(k,null);draw();openD(w,j)};
+ if($("f_del"))$("f_del").onclick=()=>{delete LOG[k];if(PRE[k]){DEL[k]=1;ls.s("gm-del",JSON.stringify(DEL))}ls.s("gm-"+k.slice(1),"0");saveL(k,null);draw();openD(w,j)};
  c.scrollIntoView({block:"nearest"})}
 function saveL(k,rec){ls.s("gm-log",JSON.stringify(LOG))}
 $("c_t").value=hms(P*10);
