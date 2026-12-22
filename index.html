@@ -63,6 +63,7 @@ section{padding:28px 0 56px}
 <a class="l1" href="#dashboard" data-v="dashboard"><span class="n">1</span>Dashboard</a>
 <a class="l1" href="#allenamenti" data-v="allenamenti"><span class="n">2</span>Allenamenti</a>
 <a class="l1" href="#zone" data-v="zone"><span class="n">3</span>Zone di ritmo</a>
+<a class="l2" href="#cuore" data-v="cuore"><span class="n">3.1</span>Frequenza cardiaca</a>
 <a class="l1" href="#dati" data-v="dati"><span class="n">4</span>Dati di Gianmarco</a>
 </nav>
 <header><div class="w">
@@ -243,6 +244,31 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);font-si
 th{font-size:13px;color:var(--mu);font-weight:600}
 .sp{display:flex;gap:3px;align-items:flex-end;height:36px;min-width:150px}.sp i{flex:1;border-radius:2px 2px 0 0;min-height:3px}
 </style>
+<section id="cuore" hidden>
+<h2>Frequenza cardiaca: il battito decide quanto piano</h2>
+<p class="note">Il ritmo dice quanto vai veloce, il battito quanto ti costa. Nelle uscite facili e nei lunghi conta il battito: se resta sopra il limite, il piano rallenta. Inserisci età o FC massima; la FC a riposo (misurata la mattina appena sveglio) rende le zone più precise.</p>
+<div class="cal" id="hrf">
+<label>Età<input id="h_a" type="number" min="12" max="90" inputmode="numeric" placeholder="es. 28"></label>
+<label>FC massima, se la conosci<input id="h_m" type="number" min="140" max="230" inputmode="numeric" placeholder="es. 190"></label>
+<label>FC a riposo (facoltativa)<input id="h_r" type="number" min="30" max="100" inputmode="numeric" placeholder="es. 55"></label>
+<button class="btn" id="h_ok">Calcola le zone</button>
+<span class="note" id="h_msg"></span>
+</div>
+<h3>Zone cardiache del piano</h3>
+<div id="hz"><p class="note">Inserisci età o FC massima per vedere le zone.</p></div>
+<h3>Uscite facili e lunghi: battito contro limite</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Seduta</th><th>Passo</th><th>FC media</th><th>Limite</th><th>Esito</th></tr></thead><tbody id="hl"></tbody></table></div>
+<div class="nx" id="hs"></div>
+<h3>Come il battito cambia il piano</h3>
+<ul>
+<li><b>Facile e lungo sopra il limite in due uscite su tre:</b> il ritmo facile e quello del lungo rallentano di 10″ al km. Si applica con il bottone qui sopra e si aggiorna in tutto il sito.</li>
+<li><b>Ancora sopra dopo due settimane:</b> altri 10″, fino a un massimo di 30″. È normale all'inizio: il cuore si abitua in 3-6 settimane e il ritmo facile torna a salire.</li>
+<li><b>Battito comodo sotto il limite per due settimane:</b> si può tornare indietro di 10″ con "Riduci il rallentamento".</li>
+<li><b>Sedute di qualità e test:</b> si guidano col ritmo, il battito sale in ritardo sulle ripetute brevi. Se però in soglia superi stabilmente la zona, accorcia la ripetuta invece di rallentare.</li>
+<li><b>Battito molto più alto del solito</b> a parità di ritmo (caldo, poco sonno, inizio di malanno): fai la seduta tutta facile o salta il giorno.</li>
+</ul>
+<p class="note">Le stime con l'età sono approssimate (formula di Tanaka: 208 − 0,7 × età). Una FC massima vista in un test o in una gara è più affidabile. Il sensore al polso può sbagliare nei primi minuti e negli sprint.</p>
+</section>
 <section id="dati" hidden>
 <h2>Dati di Gianmarco</h2>
 <p class="note" id="syn">I rendiconti restano salvati su questo telefono e su questo browser. Aggiungi il sito alla schermata Home e usa sempre quello; ogni tanto salva una copia.</p>
@@ -253,7 +279,7 @@ th{font-size:13px;color:var(--mu);font-weight:600}
 <h3>Km a settimana: piano contro fatti</h3>
 <div class="bars" id="lbars"></div>
 <div class="lg"><span><i style="background:var(--ln)"></i>piano</span><span><i style="background:var(--or)"></i>fatti</span></div>
-<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Data</th><th>Seduta</th><th>Km</th><th>Tempo</th><th>Passo</th><th>Fatica</th><th>Note</th></tr></thead><tbody id="ltab"></tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Data</th><th>Seduta</th><th>Km</th><th>Tempo</th><th>Passo</th><th>FC</th><th>Fatica</th><th>Note</th></tr></thead><tbody id="ltab"></tbody></table></div>
 <p class="note">Si aggiorna da solo: ogni uscita rendicontata da Allenamenti o dal calendario compare qui.</p>
 <h3>Prima del piano: Komoot</h3>
 <p><b>Corre sempre al medio: il piano lo divide in facile e veloce.</b> Tre uscite su Komoot dal 7 al 15 dicembre, tutte a Longiano, in pianura (+30 m). Il passo è sempre lo stesso, 4:46-4:48/km, con un km più veloce intorno a 4:26-4:32 e un paio sopra le 5:00.</p>
@@ -308,14 +334,16 @@ const sv=ls.g("gm-p");if(sv&&+sv>150&&+sv<480)P=+sv;
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600);return h?h+":"+mmss(s%3600).padStart(5,"0"):mmss(s)};
 const parse=t=>{const p=t.trim().split(":").map(Number);if(p.some(isNaN))return 0;return p.length==3?p[0]*3600+p[1]*60+p[2]:p.length==2?p[0]*60+p[1]:0};
-const zr=c=>{const z=Z.find(x=>x[0]==c);return z[0]=="G"?"4:15":mmss(P+z[2])+"-"+mmss(P+z[3])};
+let ADJ=+(ls.g("gm-adj")||0);if(!(ADJ>=0&&ADJ<=40))ADJ=0;
+const off=z=>(z[0]=="F"||z[0]=="L")?ADJ:0;
+const zr=c=>{const z=Z.find(x=>x[0]==c);return z[0]=="G"?"4:15":mmss(P+z[2]+off(z))+"-"+mmss(P+z[3]+off(z))};
 const fill=t=>t.replace(/\{([^}]+)\}/g,(m,c)=>{if(c=="G")return '<span class="k g">4:15/km</span>';if(/^[+-]\d+$/.test(c)){const v=P+ +c;return '<span class="k">'+mmss(v)+'/km</span>'+(t.includes("400 m")&&+c<=-20?' ('+Math.round(v*.4)+'″ al giro)':'')}return '<span class="k">'+zr(c)+'/km</span>'});
 const day=(w,d)=>{const x=new Date(START);x.setDate(x.getDate()+w*7+d);return x};
 const dfmt=x=>x.getDate()+"/"+(x.getMonth()+1);
 const today=new Date();today.setHours(0,0,0,0);
 const cw=Math.floor((today-START)/864e5/7);
 let LOG={};try{LOG=JSON.parse(ls.g("gm-log")||"{}")||{}}catch(e){LOG={}}
-const PRE={"w0-0":{w:0,j:0,date:"2026-12-22",km:7.02,t:2157,al:"6 × 100 m",note:"Caricata dal coach. 7,02 km a Longiano, 5:07/km di media, +29 m, FC media 171, cadenza 162. Più 6 allunghi da 100 m.",ts:1797948000000,src:"coach"}};
+const PRE={"w0-0":{w:0,j:0,date:"2026-12-22",km:7.02,t:2157,hr:171,al:"6 × 100 m",note:"Caricata dal coach. 7,02 km a Longiano, 5:07/km di media, +29 m, FC media 171, cadenza 162. Più 6 allunghi da 100 m.",ts:1797948000000,src:"coach"}};
 let DEL={};try{DEL=JSON.parse(ls.g("gm-del")||"{}")||{}}catch(e){}
 for(const k in PRE)if(!LOG[k]&&!DEL[k])LOG[k]=PRE[k];
 const done=(w,i)=>!!LOG["w"+w+"-"+i]||ls.g("gm-"+w+"-"+i)=="1";
@@ -354,7 +382,7 @@ function renderDati(){
  $("lk").innerHTML=[[E.length+"/"+TOT,"uscite rendicontate"],[due?Math.min(100,Math.round(E.length/due*100))+"%":"—","uscite fatte su quelle previste finora"],[km.toFixed(1).replace(".",","),"km totali dal 21/12"],[(l28/Math.min(4,Math.max(1,cw+1))).toFixed(1).replace(".",","),"km a settimana, ultime 4 settimane"],[pk?mmss(pt/pk)+"/km":"—","passo medio (uscite con tempo)"],[rp,"fatica media (1-10)"],[tst||"—","ultimo test"]].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join("");
  const pl=W.map(w=>w.s.reduce((b,s)=>b+s[2],0)),dn=W.map((w,i)=>E.filter(r=>r.w==i).reduce((a,r)=>a+(+r.km||0),0)),mx=Math.max(...pl,...dn,1);
  $("lbars").innerHTML=W.map((w,i)=>`<div class="bar${i==cw?" now":""}" title="Settimana ${i+1}: piano ${pl[i]} km, fatti ${dn[i].toFixed(1)} km"><em>${dn[i]?Math.round(dn[i]):""}</em><div class="bw2"><i style="height:${pl[i]/mx*85}%;background:var(--ln)"></i><i style="height:${dn[i]/mx*85}%;background:var(--or)"></i></div><span>S${i+1}</span></div>`).join("");
- $("ltab").innerHTML=E.length?E.map(r=>{const s=W[r.w]&&W[r.w].s[r.j];const[y,m,d]=r.date.split("-");return `<tr><td>${+d}/${+m}</td><td>S${r.w+1} ${DN[r.j]} · ${s?s[0]:""}</td><td>${String(r.km).replace(".",",")}</td><td>${r.t?hms(r.t):"—"}${r.tt?"<br><small class='note'>prova "+hms(r.tt)+"</small>":""}</td><td>${r.t&&r.km?mmss(r.t/r.km):"—"}</td><td>${+r.rpe>0?esc(r.rpe):"—"}</td><td style="white-space:normal">${esc(r.note)}</td></tr>`}).join(""):'<tr><td colspan="7" class="note">Ancora nessuna uscita rendicontata: si parte il 21/12.</td></tr>'}
+ $("ltab").innerHTML=E.length?E.map(r=>{const s=W[r.w]&&W[r.w].s[r.j];const[y,m,d]=r.date.split("-");return `<tr><td>${+d}/${+m}</td><td>S${r.w+1} ${DN[r.j]} · ${s?s[0]:""}</td><td>${String(r.km).replace(".",",")}</td><td>${r.t?hms(r.t):"—"}${r.tt?"<br><small class='note'>prova "+hms(r.tt)+"</small>":""}</td><td>${r.t&&r.km?mmss(r.t/r.km):"—"}</td><td>${+r.hr>0?esc(r.hr):"—"}</td><td>${+r.rpe>0?esc(r.rpe):"—"}</td><td style="white-space:normal">${esc(r.note)}</td></tr>`}).join(""):'<tr><td colspan="8" class="note">Ancora nessuna uscita rendicontata: si parte il 21/12.</td></tr>'}
 function draw(){
  const pred=P*10*Math.pow(1.2,1.06);
  $("k1").textContent=hms(P*10);$("k1").nextElementSibling.textContent="10 km oggi ("+mmss(P)+"/km)";
@@ -385,11 +413,11 @@ function draw(){
   const t=w.s.reduce((b,s)=>b+s[2],0);
   return `<div class="wk" id="wk-${i}"><header><h3>Settimana ${i+1} · ${dfmt(day(i,0))}-${dfmt(day(i,6))}</h3><span class="tag">${t} km</span>${tags(w)}${i==cw?'<span class="tag now">in corso</span>':""}</header><div class="ss">${ss.map(({s,j})=>`<div class="s ${IN(s)}${done(i,j)?" d":""}"><b>${DN[j]} · ${s[0]}</b><button class="rb${done(i,j)?" ok":""}" data-w="${i}" data-j="${j}">${done(i,j)?"✓ Rendicontata":"Rendiconta"}</button><p>${fill(s[1])}</p>${stc(s)}<small>${s[2]} km totali${s[3]?" · "+s[3]+" di qualità":""}</small></div>`).join("")}</div></div>`}).join("");
  cal&&typeof cal=="function"&&$("cg")&&calSafe();
- renderDati();renderCru();
+ renderDati();renderCru();renderHR();
  // zones
  $("z_ref").textContent=hms(P*10)+", "+mmss(P)+"/km";
  const lo=P-30,hi=P+95,pc=v=>(v-lo)/(hi-lo)*100;
- $("zones").innerHTML=Z.map(z=>{const a=z[0]=="G"?255:P+z[2],b=z[0]=="G"?255:P+z[3];return `<div class="zr"><div><b>${z[1]}</b><small>${z[4]}</small></div><div class="zt"><i class="${z[0]=="G"?"g":""}" style="left:${pc(a)}%;width:${Math.max(1.5,pc(b)-pc(a))}%"></i></div><em>${zr(z[0])}${z[0]=="RB"?"<br><small>"+Math.round((P-25)*.4)+"-"+Math.round((P-20)*.4)+"″/400 m</small>":""}</em></div>`}).join("");
+ $("zones").innerHTML=Z.map(z=>{const a=z[0]=="G"?255:P+z[2]+off(z),b=z[0]=="G"?255:P+z[3]+off(z);return `<div class="zr"><div><b>${z[1]}</b><small>${z[4]}</small></div><div class="zt"><i class="${z[0]=="G"?"g":""}" style="left:${pc(a)}%;width:${Math.max(1.5,pc(b)-pc(a))}%"></i></div><em>${zr(z[0])}${z[0]=="RB"?"<br><small>"+Math.round((P-25)*.4)+"-"+Math.round((P-20)*.4)+"″/400 m</small>":""}</em></div>`}).join("");
 }
 
 
@@ -421,10 +449,10 @@ $("cg").addEventListener("click",e=>{const b=e.target.closest(".pl2");if(b)openD
 const TD={2:5,8:8,13:12};
 function openD(w,j){const s=W[w].s[j],k="w"+w+"-"+j,r=LOG[k]||{},c=$("cd"),isT=s[0]=="Test"&&TD[w];c.hidden=false;
  c.innerHTML=`<small>Settimana ${w+1} · uscita ${DN[j]}${W[w].sc?" · scarico":""}${r.date?" · rendicontata":""}</small><h3>${s[0]} · ${s[2]} km</h3><div>${fill(s[1])}</div>${stc(s)}
- <form class="fm" id="ff"><label>Data<input type="date" id="f_d" value="${esc(r.date||iso(today))}"></label><label>Km fatti<input type="number" step="0.01" min="0" inputmode="decimal" id="f_k" value="${esc(r.km??s[2])}"></label><label>Tempo totale (h:mm:ss o mm:ss)<input id="f_t" inputmode="numeric" placeholder="45:30" value="${r.t?hms(r.t):""}"></label>${isT?`<label>Tempo della prova sui ${TD[w]} km<input id="f_x" inputmode="numeric" placeholder="mm:ss" value="${r.tt?hms(r.tt):""}"></label>`:""}<label>Fatica 1-10<select id="f_r">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${(r.rpe||(s[3]?7:4))==n?" selected":""}>${n}</option>`).join("")}</select></label><label class="wd">Note (sensazioni, dolori, meteo)<input id="f_n" maxlength="300" value="${esc(r.note)}"></label>
+ <form class="fm" id="ff"><label>Data<input type="date" id="f_d" value="${esc(r.date||iso(today))}"></label><label>Km fatti<input type="number" step="0.01" min="0" inputmode="decimal" id="f_k" value="${esc(r.km??s[2])}"></label><label>Tempo totale (h:mm:ss o mm:ss)<input id="f_t" inputmode="numeric" placeholder="45:30" value="${r.t?hms(r.t):""}"></label>${isT?`<label>Tempo della prova sui ${TD[w]} km<input id="f_x" inputmode="numeric" placeholder="mm:ss" value="${r.tt?hms(r.tt):""}"></label>`:""}<label>FC media (bpm)<input type="number" min="60" max="230" inputmode="numeric" id="f_h" value="${r.hr||""}"></label><label>Fatica 1-10<select id="f_r">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${(r.rpe||(s[3]?7:4))==n?" selected":""}>${n}</option>`).join("")}</select></label><label class="wd">Note (sensazioni, dolori, meteo)<input id="f_n" maxlength="300" value="${esc(r.note)}"></label>
  <div class="lk wd"><button class="btn" type="submit">${r.date?"Aggiorna":"Salva rendiconto"}</button>${r.date?'<button class="btn sec" type="button" id="f_del">Elimina rendiconto</button>':""}</div><p class="note wd" id="f_m"></p></form>`;
  $("ff").onsubmit=ev=>{ev.preventDefault();const t=parse($("f_t").value||""),km=parseFloat(String($("f_k").value).replace(",","."));if(!(km>0)){$("f_m").textContent="Inserisci i km fatti.";return}
-  const rec={w,j,date:$("f_d").value||iso(today),km:Math.round(km*100)/100,t:t||0,rpe:+$("f_r").value,note:$("f_n").value.slice(0,300),ts:Date.now()};
+  const rec={w,j,date:$("f_d").value||iso(today),km:Math.round(km*100)/100,t:t||0,rpe:+$("f_r").value,hr:(+$("f_h").value>=60&&+$("f_h").value<=230)?+$("f_h").value:0,note:$("f_n").value.slice(0,300),ts:Date.now()};
   let msg="Salvato.";
   if(isT){const x=parse($("f_x").value||"");if(x){rec.tt=x;if(w==2){const t10=x*Math.pow(10/TD[w],1.06);P=t10/10;ls.s("gm-p",P);msg="Salvato. Ritmi ricalcolati: equivale a "+hms(t10)+" sui 10 km."}}}
   LOG[k]=rec;saveL(k,rec);draw();openD(w,j);$("f_m").textContent=msg+" I dati sono aggiornati nella sezione Dati."};
@@ -435,8 +463,8 @@ $("c_t").value=hms(P*10);
 $("c_ok").addEventListener("click",()=>{const d=+$("c_d").value,t=parse($("c_t").value);if(!t){$("c_msg").textContent="Scrivi il tempo come mm:ss, per esempio 42:30.";return}const t10=t*Math.pow(10/d,1.06);P=t10/10;ls.s("gm-p",P);$("c_msg").textContent=d==10?"Ritmi ricalcolati su "+hms(t10)+" ai 10 km.":"Equivalente sui 10 km: "+hms(t10)+". Ritmi ricalcolati.";draw()});
 $("weeks").addEventListener("click",e=>{const b=e.target.closest(".rb");if(b)openD(+b.dataset.w,+b.dataset.j)});
 $("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;for(const x of $("filt").children)x.setAttribute("aria-pressed",x==b);draw()});
-const views=["dashboard","allenamenti","zone","dati"];
-function route(){const h=location.hash.slice(1),v=views.includes(h)?h:"dashboard";for(const id of views)$(id).hidden=id!=v;for(const a of document.querySelectorAll("#side a.l1"))a.dataset.v==v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}
+const views=["dashboard","allenamenti","zone","cuore","dati"];
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:"dashboard";for(const id of views)$(id).hidden=id!=v;for(const a of document.querySelectorAll("#side a"))a.dataset.v==v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}
 const menu=o=>{document.body.classList.toggle("mo",o);$("mb").setAttribute("aria-expanded",o)};
 $("mb").addEventListener("click",()=>menu(!document.body.classList.contains("mo")));
 $("bk").addEventListener("click",()=>menu(false));
@@ -444,6 +472,27 @@ addEventListener("keydown",e=>{if(e.key=="Escape")menu(false)});
 $("side").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();menu(false);if(a.dataset.t&&a.dataset.t.startsWith("wk-")&&filt!="all"){filt="all";for(const x of $("filt").children)x.setAttribute("aria-pressed",x.dataset.f=="all");draw()}if(location.hash!="#"+a.dataset.v)location.hash=a.dataset.v;route();const t=a.dataset.t?$(a.dataset.t):null;requestAnimationFrame(()=>t?t.scrollIntoView({block:"start"}):scrollTo(0,0))});
 $("bk_s").addEventListener("click",()=>{const b=new Blob([JSON.stringify({log:LOG,p:P,v:1})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="giamma-rendiconti-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("bk_m").textContent="Copia salvata nei download."});
 $("bk_r").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o.log!="object")throw 0;const L={};for(const k in o.log){const r=o.log[k];if(/^w\d+-[012]$/.test(k)&&r&&typeof r.w=="number")L[k]=r}LOG=L;ls.s("gm-log",JSON.stringify(LOG));if(+o.p>150&&+o.p<480){P=+o.p;ls.s("gm-p",P);$("c_t").value=hms(P*10)}draw();$("bk_m").textContent="Copia ripristinata: "+Object.keys(L).length+" uscite."}).catch(()=>{$("bk_m").textContent="File non valido."});e.target.value=""});
+let HRc={};try{HRc=JSON.parse(ls.g("gm-hr")||"{}")||{}}catch(e){}
+const HZ=[["Facile e recupero","F",65,75,60,72],["Lungo","L",68,78,63,75],["Medio","M",78,84,75,82],["Soglia","S",86,91,84,90],["Ritmo gara 12 km","G",89,93,87,92],["Ripetute e test","RL",92,97,91,97]];
+const hmax=()=>+HRc.m>=140?+HRc.m:(+HRc.a>=12?Math.round(208-0.7*HRc.a):0);
+const hb=(z)=>{const M=hmax(),R=+HRc.r>=30?+HRc.r:0;if(!M)return null;return R?[Math.round(R+(M-R)*z[4]/100),Math.round(R+(M-R)*z[5]/100)]:[Math.round(M*z[2]/100),Math.round(M*z[3]/100)]};
+function renderHR(){
+ $("h_a").value=HRc.a||"";$("h_m").value=HRc.m||"";$("h_r").value=HRc.r||"";
+ const M=hmax();
+ $("hz").innerHTML=M?HZ.map(z=>{const b=hb(z),lo=Math.round(M*.55),pc=v=>(v-lo)/(M-lo)*100;return `<div class="zr"><div><b>${z[0]}</b><small>${zr(z[1])}/km</small></div><div class="zt"><i class="${z[1]=="G"?"g":""}" style="left:${pc(b[0])}%;width:${Math.max(1.5,pc(b[1])-pc(b[0]))}%"></i></div><em style="white-space:nowrap">${b[0]}-${b[1]} bpm</em></div>`}).join("")+`<p class="note">FC massima usata: ${M} bpm${+HRc.m>=140?" (indicata)":" (stimata dall'età)"}${+HRc.r>=30?", a riposo "+HRc.r+" bpm: zone con il metodo di Karvonen.":"."}</p>`:'<p class="note">Inserisci età o FC massima per vedere le zone.</p>';
+ const lim=M?Math.max(hb(HZ[0])[1],hb(HZ[1])[1]):0;
+ const E=Object.values(LOG).filter(r=>r&&r.date&&W[r.w]&&/Facile|Lungo/.test(W[r.w].s[r.j][0])&&+r.hr>0).sort((a,b)=>a.date<b.date?1:-1);
+ $("hl").innerHTML=E.length?E.map(r=>{const[y,m,d]=r.date.split("-"),ok=!lim||r.hr<=lim;return `<tr><td>${+d}/${+m}</td><td>S${r.w+1} ${DN[r.j]} · ${W[r.w].s[r.j][0]}</td><td>${r.t&&r.km?mmss(r.t/r.km):"—"}</td><td>${esc(r.hr)}</td><td>${lim?lim:"—"}</td><td>${!lim?"serve FC massima":ok?"✓ nel limite":"▲ "+(r.hr-lim)+" sopra"}</td></tr>`}).join(""):'<tr><td colspan="6" class="note">Nessuna uscita facile con battito registrato.</td></tr>';
+ const last=E.slice(0,3),over=lim?last.filter(r=>r.hr>lim).length:0;
+ let msg;
+ if(!lim)msg="Inserisci età o FC massima: poi confronto il battito delle uscite facili con il limite.";
+ else if(over>=2||(last.length==1&&over==1&&last[0].hr>lim+10))msg=ADJ?`<b>Il battito è sopra il limite (${lim} bpm) nelle uscite facili.</b> Rallentamento già applicato: guarda le prossime uscite prima di aggiungere altri 10″.`:`<b>Il battito è sopra il limite (${lim} bpm) nelle uscite facili.</b> Consiglio: rallenta facile e lungo di 10″ al km.`;
+ else msg=`<b>Battito nel limite (${lim} bpm).</b> Il piano resta com'è.`;
+ $("hs").innerHTML=`<small>Effetto sul piano</small><p style="margin:6px 0">${msg}</p><p class="note">Rallentamento attuale di facile e lungo: <b>${ADJ?"+"+ADJ+"″ al km":"nessuno"}</b> · facile ${zr("F")}/km, lungo ${zr("L")}/km.</p><div class="lk"><button class="btn" id="h_up"${ADJ>=30?" disabled":""}>Rallenta di 10″</button><button class="btn sec" id="h_dn"${ADJ<=0?" disabled":""}>Riduci il rallentamento</button></div>`;
+ $("h_up").onclick=()=>{ADJ=Math.min(30,ADJ+10);ls.s("gm-adj",ADJ);draw()};
+ $("h_dn").onclick=()=>{ADJ=Math.max(0,ADJ-10);ls.s("gm-adj",ADJ);draw()};
+}
+$("h_ok").addEventListener("click",()=>{const a=+$("h_a").value,m=+$("h_m").value,r=+$("h_r").value;HRc={a:a>=12&&a<=90?a:"",m:m>=140&&m<=230?m:"",r:r>=30&&r<=100?r:""};if(!HRc.a&&!HRc.m){$("h_msg").textContent="Serve almeno l'età o la FC massima.";return}ls.s("gm-hr",JSON.stringify(HRc));$("h_msg").textContent="Zone calcolate.";draw()});
 addEventListener("hashchange",route);route();draw();
 
 }
