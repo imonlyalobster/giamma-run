@@ -112,7 +112,12 @@ section{padding:28px 0 56px}
 .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font:700 30px/1 Outfit,sans-serif}.ring span{font-size:13px;color:var(--mu)}
 .cb{display:grid;gap:14px}.cl{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}.cl b{font-family:Outfit,Inter,sans-serif;font-size:15px}.cl span{color:var(--mu);text-align:right}
 .pb{display:flex;gap:3px;height:14px}.pb i{flex:1;border-radius:3px;background:var(--ln)}.pb i.cw{box-shadow:0 0 0 2px var(--ink)}
-.st{margin:8px 0 4px;padding-left:20px;font-size:14px}.st li{margin:2px 0}.hint{font-size:13px;color:var(--mu);margin:6px 0 0}
+.tlc{margin:10px 0 4px}.tlb{display:flex;align-items:flex-end;gap:1px;height:70px;background:var(--bg);border-radius:6px;padding:4px;border:1px solid var(--ln)}.tlb i{display:block;min-width:2px;border-radius:2px 2px 0 0}
+.tlb i.lo,.st i.lo{background:#2fa36b}.tlb i.mo,.st i.mo{background:#9fcf5a}.tlb i.me,.st i.me{background:#f2a516}.tlb i.hi,.st i.hi{background:#e0453a}.tlb i.re,.st i.re{background:var(--sky)}
+.s .tlc,.s .st,.s .hint{grid-column:1/-1}
+.tla{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:2px}
+.st{list-style:none;padding:0;margin:8px 0 4px;font-size:14px}.st li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:start;padding:3px 0}.st li i{width:12px;height:12px;border-radius:3px;margin-top:4px}.st em{font-style:normal;color:var(--mu);font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--mu);margin:6px 0 0}
 @media(max-width:600px){.cru{grid-template-columns:1fr}}html.ios .cru{grid-template-columns:1fr}
 </style>
 <div class="cru" aria-label="Cruscotto">
@@ -199,6 +204,7 @@ section{padding:28px 0 56px}
 <div class="cg" id="cg"></div>
 <div class="ten" aria-label="Legenda dell'intensità">
 <div><i style="background:#2fa36b"></i><b>Bassa</b><span><b>Facile e lungo.</b> Parli a frasi intere, respiro tranquillo, fatica 3-4 su 10. È la maggior parte dei km.</span></div>
+<div><i style="background:#9fcf5a"></i><b>Moderata</b><span><b>Finali dei lunghi e tratti a 4:40-4:50.</b> Più svelto del facile ma ancora controllato, fatica 5 su 10.</span></div>
 <div><i style="background:#f2a516"></i><b>Media</b><span><b>Soglia, ritmo gara, fartlek.</b> Parli a poche parole, "comodamente duro", fatica 6-7 su 10. Si regge 30-60 minuti.</span></div>
 <div><i style="background:#e0453a"></i><b>Alta</b><span><b>Ripetute e test.</b> Non riesci a parlare, fatica 8-9 su 10, tratti brevi con recupero. Mai due giorni di fila.</span></div>
 <div><i style="background:var(--sky);opacity:.6"></i><b>Barrata</b><span>Uscita già rendicontata.</span></div>
@@ -351,10 +357,41 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let filt="all";
 
-const stc=s=>{const q=s[3]>0||s[0]=="Test",al=/allung/i.test(s[1]);let h="";
- if(q)h=`<ol class="st"><li><b>Riscaldamento</b> 2 km a ${zr("F")}/km</li><li><b>Parte centrale</b> quella scritta sopra, circa ${String((s[2]-3.5).toFixed(1)).replace(".",",")} km con i recuperi</li><li><b>Defaticamento</b> 1,5 km a ${zr("F")}/km</li></ol><p class="hint">I ${String(s[2]).replace(".",",")} km totali comprendono riscaldamento e defaticamento. Ogni tratto ha il suo ritmo: la media della seduta non conta.</p>`;
- else h=`<p class="hint">Nessun riscaldamento a parte: tutti i ${String(s[2]).replace(".",",")} km all'andatura indicata. Il ritmo vale per ogni km, non come media: più piano va bene, più veloce no.</p>`;
- if(al)h+=`<p class="hint"><b>Allunghi:</b> subito dopo la corsa, nella stessa attività. 20″ (circa 100 m) accelerando fino a un ritmo veloce ma sciolto, poi circa 1′ di recupero camminando o trottando. Non sono sprint e non vanno cronometrati.</p>`;
+const TP=c=>c=="G"?255:/^[+-]\d+$/.test(c)?P+ +c:c=="F"?P+62+ADJ:c=="L"?P+55+ADJ:c=="M"?P+30:P+60;
+const TC=c=>{const v=TP(c);return c=="F"||c=="L"?"lo":c=="M"?"mo":v<=P-5?"hi":"me"};
+const PL=c=>c=="F"||c=="L"||c=="M"?zr(c):mmss(TP(c));
+const fk=x=>String(+(+x).toFixed(2)).replace(".",",");
+const fm=t=>Math.max(1,Math.round(t/60))+"′";
+const REC=P+100;
+function plan(s){
+ const tx=s[1],q=s[3]>0||s[0]=="Test",G=[],S=[];let m;
+ const add=(l,c,t,grp)=>{S.push({l,c,t});if(grp)G.push(grp)};
+ const run=(km,c,l)=>{const t=km*TP(c);add(l,TC(c),t,{l:`${l}: ${fk(km)} km a ${PL(c)}/km`,t,c:TC(c)});};
+ if(q){run(2,"F","Riscaldamento")}
+ if(m=tx.match(/^(\d+) × (\d+(?:[.,]\d+)?) ?(m|km|′|″) a \{([^}]+)\}(?:, recupero (\d+)(′|″)| con (\d+)′ di corsa lenta)?/)){
+  const n=+m[1],v=+m[2].replace(",","."),u=m[3],c=m[4],rs=m[5]?(+m[5])*(m[6]=="′"?60:1):m[7]?(+m[7])*60:0;
+  const rt=u=="′"?v*60:u=="″"?v:(u=="m"?v/1000:v)*TP(c);let tt=0;
+  for(let i=0;i<n;i++){add("Ripetuta "+(i+1),TC(c),rt);tt+=rt;if(rs&&i<n-1){add("Recupero","re",rs);tt+=rs}}
+  const what=u=="′"||u=="″"?v+u:(u=="m"?v+" m":fk(v)+" km");
+  G.push({l:`${n} × ${what} a ${PL(c)}/km${rs?", "+(m[7]?m[7]+"′ di corsa lenta":m[5]+m[6]+" di recupero trottando")+" tra una e l'altra":""}`,t:tt,c:TC(c)});
+  const p2=tx.match(/poi (\d+(?:[.,]\d+)?) km a \{([^}]+)\}/);if(p2)run(+p2[1].replace(",","."),p2[2],"Poi");
+ }else if(m=tx.match(/^(\d+(?:[.,]\d+)?) km[^{]*\{([^}]+)\}/)){
+  const N=+m[1].replace(",","."),c=m[2],u=tx.match(/ultimi (\d+) km a \{([^}]+)\}/),k=tx.match(/con (\d+) × (\d+) km a \{([^}]+)\}/);
+  if(u){run(N-u[1],c,q?"Parte centrale":"Corsa");run(+u[1],u[2],"Ultimi km")}
+  else if(k){const n=+k[1],d=+k[2],r=(N-n*d)/(n+1);let tt=0;for(let i=0;i<n;i++){add("Facile",TC(c),r*TP(c));add("Medio "+(i+1),TC(k[3]),d*TP(k[3]))}add("Facile",TC(c),r*TP(c));
+   G.push({l:`${fk(N-n*d)} km a ${PL(c)}/km, con dentro ${n} tratti da ${d} km a ${PL(k[3])}/km`,t:(N-n*d)*TP(c)+n*d*TP(k[3]),c:TC(c)})}
+  else run(N,c,q?(s[0]=="Test"?"Test":"Parte centrale"):"Corsa");
+ }
+ const al=tx.match(/(\d+) allunghi/)||tx.match(/(\d+) × 200 m sciolti/);
+ if(al){const n=+al[1],dur=/200 m/.test(al[0])?(P-25)*.2:20;for(let i=0;i<n;i++){add("Allungo","hi",dur);add("Recupero","re",60)}G.push({l:`${n} allunghi: ${/200 m/.test(al[0])?"200 m":"20″ (circa 100 m)"} veloci ma sciolti, 1′ di recupero`,t:n*(dur+60),c:"hi"})}
+ if(q)run(1.5,"F","Defaticamento");
+ return{S,G,T:S.reduce((a,x)=>a+x.t,0)}}
+const HH={lo:38,mo:55,me:72,hi:96,re:18};
+const stc=s=>{const p=plan(s),q=s[3]>0||s[0]=="Test";
+ let h=`<div class="tlc" aria-label="Andamento della seduta"><div class="tlb">${p.S.map(g=>`<i class="${g.c}" style="flex:${g.t.toFixed(0)} 1 0;height:${HH[g.c]}%" title="${esc(g.l)} · ${fm(g.t)}"></i>`).join("")}</div><div class="tla"><span>0′</span><span>${fm(p.T/2)}</span><span>${fm(p.T)}</span></div></div>
+ <ol class="st">${p.G.map(g=>`<li><i class="${g.c}"></i><span>${esc(g.l)}</span><em>${fm(g.t)}</em></li>`).join("")}</ol>
+ <p class="hint"><b>Durata prevista: circa ${fm(p.T)}</b>${q?" con riscaldamento e defaticamento":""}. ${q?"Ogni tratto ha il suo ritmo: la media della seduta non conta.":"Il ritmo vale per ogni km, non come media: più piano va bene, più veloce no."}</p>`;
+ if(/allung|200 m sciolti/i.test(s[1]))h+=`<p class="hint"><b>Allunghi:</b> subito dopo la corsa, nella stessa attività. Accelera fino a un ritmo veloce ma sciolto, non uno sprint, poi recupera camminando o trottando. Non si cronometrano.</p>`;
  return h};
 const IN=s=>/Facile|Lungo/.test(s[0])?"lo":/Ripetute|Test/.test(s[0])?"hi":"me";
 const WT=w=>w.sc?["sc","Scarico"]:w.t=="Rodaggio"?["ro","Rodaggio"]:w.t=="Picco"?["pi","Picco"]:["ca","Carico"];
