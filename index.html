@@ -343,7 +343,7 @@ const dfmt=x=>x.getDate()+"/"+(x.getMonth()+1);
 const today=new Date();today.setHours(0,0,0,0);
 const cw=Math.floor((today-START)/864e5/7);
 let LOG={};try{LOG=JSON.parse(ls.g("gm-log")||"{}")||{}}catch(e){LOG={}}
-const PRE={"w0-0":{w:0,j:0,date:"2026-12-22",km:7.02,t:2157,hr:171,al:"6 × 100 m",note:"Caricata dal coach. 7,02 km a Longiano, 5:07/km di media, +29 m, FC media 171, cadenza 162. Più 6 allunghi da 100 m.",ts:1797948000000,src:"coach"}};
+const PRE={"w0-0":{w:0,j:0,date:"2026-12-22",km:7.02,t:2157,hr:171,al:"6 × 100 m",note:"Caricata dal coach. 7,02 km a Longiano, 5:07/km di media, +29 m, FC media 171, cadenza 162. Più 6 allunghi da 100 m.",ts:1797948000000,src:"coach"},"w0-1":{w:0,j:1,date:"2026-12-26",km:8.53,t:2585,note:"Caricata dal coach. Lungo corso insieme a Mattia, sabato 26/12 a Longiano: 8,53 km in 43:05 (5:03/km), +89 m, 7 °C. Parziali: 5:04, 4:57, 5:01, 5:01, 5:28, 5:26, 5:33, 4:31, poi 0,53 km a 3:54. FC non disponibile (senza orologio).",ts:1798281000000,src:"coach"}};
 let DEL={};try{DEL=JSON.parse(ls.g("gm-del")||"{}")||{}}catch(e){}
 for(const k in PRE)if(!LOG[k]&&!DEL[k])LOG[k]=PRE[k];
 const done=(w,i)=>!!LOG["w"+w+"-"+i]||ls.g("gm-"+w+"-"+i)=="1";
